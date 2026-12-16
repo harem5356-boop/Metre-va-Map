@@ -1,0 +1,26 @@
+{
+  "name": "نقشه‌یار مهندسی و متره",
+  "short_name": "نقشه‌یار",
+  "description": "نرم‌افزار میدانی بررسی، متره، برآورد ریالی و نشانه‌گذاری نقشه‌های مهندسی",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#0b6bcb",
+  "lang": "fa",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3344/3344815.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3344/3344815.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
