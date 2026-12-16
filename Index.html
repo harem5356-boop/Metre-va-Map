@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b6bcb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>نقشه‌یار مهندسی | نسخه‌ی متره و کارگاهی</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ================= صفحه اصلی (داشبورد) ================= -->
+  <section class="screen active" id="home-screen">
+    <header class="app-header">
+      <div class="header-title" id="dash-title">از دستگاه شما</div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btn-offline-mode" title="حالت آفلاین">📶</button>
+        <button class="icon-btn" id="btn-profile">👤</button>
+      </div>
+    </header>
+
+    <div class="tabs-subbar" id="subbar-select" hidden>
+      <button class="btn-text" id="btn-cancel-select">انصراف</button>
+      <span id="selected-count">۰ مورد انتخاب شد</span>
+      <button class="btn-primary-sm" id="btn-batch-offline">آفلاین‌سازی</button>
+    </div>
+
+    <main class="content-area" id="file-list-view"></main>
+
+    <button class="fab-btn" id="fab-add" title="افزودن نقشه">+</button>
+    <input type="file" id="file-input" accept="application/pdf" multiple hidden>
+
+    <!-- ناوبری پایین صفحه (مشابه اسکرین‌شات ۵) -->
+    <nav class="bottom-nav">
+      <button class="nav-item" data-tab="projects">
+        <span class="nav-icon">🗂</span>
+        <span class="nav-label">پروژه‌ها</span>
+      </button>
+      <button class="nav-item" data-tab="sessions">
+        <span class="nav-icon">👥</span>
+        <span class="nav-label">جلسات</span>
+      </button>
+      <button class="nav-item active" data-tab="device">
+        <span class="nav-icon">📱</span>
+        <span class="nav-label">دستگاه</span>
+      </button>
+    </nav>
+  </section>
+
+  <!-- ================= صفحه نمایش و متره نقشه ================= -->
+  <section class="screen" id="viewer-screen">
+    <header class="viewer-header">
+      <button class="icon-btn" id="btn-viewer-close">✕</button>
+      <div class="file-info grow">
+        <span class="file-name" id="viewer-doc-title">نقشه</span>
+        <span class="sync-badge" id="sync-status">ذخیره خودکار</span>
+      </div>
+      <button class="icon-btn" id="btn-viewer-menu">⋮</button>
+    </header>
+
+    <!-- نوار وضعیت ابزار انتخابی و راهنما -->
+    <div class="tool-banner" id="tool-banner" hidden>
+      <span class="tool-banner-desc" id="tool-banner-text">در حال ترسیم...</span>
+      <div class="banner-ctrls">
+        <button class="banner-btn" id="btn-tool-confirm">✓ تأیید</button>
+        <button class="banner-btn danger" id="btn-tool-cancel">✕ لغو</button>
+      </div>
+    </div>
+
+    <!-- میز کار (Canvas نقشه و لایه کشیدن) -->
+    <main class="viewport" id="viewport">
+      <div class="canvas-container" id="canvas-wrapper">
+        <canvas id="pdf-render-canvas"></canvas>
+        <canvas id="drawing-overlay-canvas"></canvas>
+      </div>
+    </main>
+
+    <!-- نوار ابزار پایین نمایشگر -->
+    <footer class="viewer-footer">
+      <button class="v-btn" id="btn-page-prev">›</button>
+      <button class="v-btn-text" id="btn-page-indicator">۱ / ۱</button>
+      <button class="v-btn" id="btn-page-next">‹</button>
+      <div class="v-divider"></div>
+      <button class="v-btn" id="btn-undo" title="بازگشت">↶</button>
+      <button class="v-btn" id="btn-zoom-out">−</button>
+      <button class="v-btn" id="btn-zoom-in">+</button>
+      <button class="v-btn-primary" id="btn-open-toolbox">
+        <span id="active-tool-icon">✎</span>
+        <span id="active-tool-name">ابزارها</span>
+      </button>
+    </footer>
+  </section>
+
+  <!-- ================= شیت ابزارها (مشابه اسکرین‌شات ۲) ================= -->
+  <div class="bottom-sheet" id="sheet-toolbox">
+    <div class="sheet-handle"></div>
+    <div class="sheet-content">
+      <h4 class="sheet-heading">نشانه‌گذاری‌های استاندارد</h4>
+      <div class="tool-grid">
+        <button class="tool-card" data-tool="select"><span class="tool-icon">👆</span><span class="tool-title">انتخاب</span></button>
+        <button class="tool-card" data-tool="rect"><span class="tool-icon">▭</span><span class="tool-title">مستطیل</span></button>
+        <button class="tool-card" data-tool="text"><span class="tool-icon">T</span><span class="tool-title">متن</span></button>
+        <button class="tool-card" data-tool="arrow"><span class="tool-icon">↗</span><span class="tool-title">پیکان</span></button>
+        <button class="tool-card" data-tool="hl"><span class="tool-icon">🖍</span><span class="tool-title">هایلایتر</span></button>
+        <button class="tool-card" data-tool="pen"><span class="tool-icon">✎</span><span class="tool-title">قلم</span></button>
+        <button class="tool-card" data-tool="callout"><span class="tool-icon">💬</span><span class="tool-title">توضیح (Callout)</span></button>
+        <button class="tool-card" data-tool="cloud"><span class="tool-icon">☁</span><span class="tool-title">ابر بازبینی</span></button>
+        <button class="tool-card" data-tool="ell"><span class="tool-icon">◯</span><span class="tool-title">بیضی</span></button>
+        <button class="tool-card" data-tool="poly"><span class="tool-icon">〰</span><span class="tool-title">چندخطی</span></button>
+        <button class="tool-card" data-tool="polygon"><span class="tool-icon">⬠</span><span class="tool-title">چندضلعی</span></button>
+      </div>
+
+      <h4 class="sheet-heading">ابزارهای متره و برآورد فنی</h4>
+      <div class="tool-grid">
+        <button class="tool-card" data-tool="cal"><span class="tool-icon">⚖</span><span class="tool-title">کالیبره مقیاس</span></button>
+        <button class="tool-card" data-tool="len"><span class="tool-icon">📏</span><span class="tool-title">اندازه طول</span></button>
+        <button class="tool-card" data-tool="area"><span class="tool-icon">▦</span><span class="tool-title">محاسبه مساحت</span></button>
+        <button class="tool-card" data-tool="cnt"><span class="tool-icon">🔢</span><span class="tool-title">شمارش اقلام</span></button>
+      </div>
+
+      <div class="color-picker-row">
+        <span>رنگ نشانه:</span>
+        <input type="color" id="global-color-picker" value="#ff2a2a">
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= شیت بررسی و کامنت‌ها (مشابه اسکرین‌شات ۱) ================= -->
+  <div class="bottom-sheet" id="sheet-inspector">
+    <div class="sheet-handle"></div>
+    <div class="sheet-content">
+      <div class="sheet-header-tabs">
+        <button class="tab-btn active" data-subtab="overview">مشخصات (Overview)</button>
+        <button class="tab-btn" data-subtab="comments">گفتگو و کامنت‌ها <span id="comments-counter-badge">(۰)</span></button>
+      </div>
+
+      <div class="tab-pane active" id="pane-overview">
+        <div class="form-group">
+          <label>موضوع / طبقه‌بندی (Subject)</label>
+          <input type="text" id="ins-subject" class="input-ctrl" placeholder="مانند: تأسیسات مکانیکی">
+        </div>
+        <div class="form-group">
+          <label>وضعیت تأیید (Status)</label>
+          <select id="ins-status" class="select-ctrl">
+            <option value="Not Confirmed">تأیید نشده (Not Confirmed)</option>
+            <option value="Approved">تأیید شد (Approved)</option>
+            <option value="Rejected">رد شد (Rejected)</option>
+            <option value="Pending">در انتظار اصلاح (Pending)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>مقدار متره شده</label>
+          <div id="ins-takeoff-value" class="highlight-val">-</div>
+        </div>
+        <div class="form-group">
+          <label>قیمت واحد ریالی (جهت ریزمتره مالی)</label>
+          <input type="number" id="ins-unit-price" class="input-ctrl" placeholder="مبلغ به ریال...">
+        </div>
+        <div class="metadata-history" id="ins-history">
+          آخرین به‌روزرسانی: -
+        </div>
+        <button class="btn-danger-outline" id="btn-delete-annotation">حذف این نشانه</button>
+      </div>
+
+      <div class="tab-pane" id="pane-comments">
+        <div class="comments-scroll-area" id="comments-list"></div>
+        <div class="comment-input-box">
+          <input type="text" id="input-new-comment" placeholder="ثبت کامنت جدید...">
+          <button id="btn-send-comment">ارسال</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= مودال جدول جامع متره و برآورد ================= -->
+  <div class="modal" id="modal-takeoff">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>جدول متره و صورت‌وضعیت مالی پروژه</h3>
+        <button class="close-x" id="btn-close-takeoff">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="takeoff-summary-cards">
+          <div class="sum-card">
+            <span>مجموع طول‌ها</span>
+            <strong id="sum-len">۰ م</strong>
+          </div>
+          <div class="sum-card">
+            <span>مجموع مساحت‌ها</span>
+            <strong id="sum-area">۰ م²</strong>
+          </div>
+          <div class="sum-card">
+            <span>تعداد کل شمارش‌ها</span>
+            <strong id="sum-cnt">۰ عدد</strong>
+          </div>
+          <div class="sum-card highlight">
+            <span>جمع کل برآورد مالی</span>
+            <strong id="sum-price">۰ ریال</strong>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table" id="takeoff-table">
+            <thead>
+              <tr>
+                <th>صفحه</th>
+                <th>موضوع</th>
+                <th>نوع</th>
+                <th>مقدار فنی</th>
+                <th>بهای واحد (ریال)</th>
+                <th>جمع کل (ریال)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="btn-export-csv">خروجی اکسل (CSV)</button>
+        <button class="btn-primary" id="btn-export-pdf-flatten">خروجی PDF مهرشده نقشه</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="backdrop" id="backdrop" hidden></div>
+  <div class="toast" id="toast-msg"></div>
+
+  <!-- کتابخانه‌ها: پردازشگر PDF و کتابخانه خروجی و الصاق به PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="app.js"></script>
+</body>
+        </html>
